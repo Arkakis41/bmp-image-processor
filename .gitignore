@@ -1,0 +1,8 @@
+# Build artifacts
+/src/*.o
+/bmp-image-processor
+/cw
+
+# Generated images
+/out.bmp
+/out_*.bmp
