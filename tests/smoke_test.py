@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / "bmp-image-processor"
-SAMPLE = ROOT / "examples" / "rack.bmp"
+SAMPLE = ROOT / "examples" / "input" / "pixel-lab.bmp"
+SECOND_SAMPLE = ROOT / "examples" / "input" / "second-scene.bmp"
 
 
 def run_command(arguments: list[str]) -> subprocess.CompletedProcess[str]:
@@ -49,19 +50,19 @@ def main() -> None:
         input_image = temp / "input.bmp"
         second_image = temp / "second.bmp"
         shutil.copy2(SAMPLE, input_image)
-        shutil.copy2(SAMPLE, second_image)
+        shutil.copy2(SECOND_SAMPLE, second_image)
 
         commands: list[tuple[str, list[str], tuple[int, int] | None]] = [
             ("inverse", ["--inverse", "--left_up", "10.10", "--right_down", "80.70"], None),
             ("gray", ["--gray", "--left_up", "10.10", "--right_down", "80.70"], None),
-            ("resize", ["--resize", "--left", "2", "--right", "3", "--above", "4", "--below", "5", "--color", "12.34.56"], (273, 309)),
+            ("resize", ["--resize", "--left", "2", "--right", "3", "--above", "4", "--below", "5", "--color", "12.34.56"], (389, 297)),
             ("line", ["--line", "--start", "10.10", "--end", "100.100", "--thickness", "3", "--color", "255.0.0"], None),
             ("paving", ["--paving", "--left_up", "10.10", "--right_down", "50.50"], None),
             ("outside", ["--outside_rect", "--left_up", "10.10", "--right_down", "80.70", "--color", "255.0.0"], None),
             ("rhombus", ["--rhombus", "--color", "0.255.0"], None),
             ("diag_mirror", ["--diag_mirror", "--left_up", "10.10", "--right_down", "100.120"], None),
-            ("frame", ["--frame", "--size", "8", "--color", "255.255.255"], (284, 316)),
-            ("compress", ["--compress", "--num", "2"], (134, 150)),
+            ("frame", ["--frame", "--size", "16", "--color", "255.255.255"], (416, 320)),
+            ("compress", ["--compress", "--num", "3"], (128, 96)),
             ("blur", ["--blur", "--size", "4"], None),
             ("circle_pixel", ["--circle_pixel", "--size", "2", "--color", "0.0.0", "--circle_color", "255.0.0"], None),
             ("contrast", ["--contrast", "--alpha", "1.2", "--beta", "10"], None),
@@ -93,7 +94,7 @@ def main() -> None:
         ])
         if concat_result.returncode != 0:
             raise AssertionError(f"Operation concat failed: {concat_result.stderr.strip()}")
-        if bmp_dimensions(concat_output) != (536, 300):
+        if bmp_dimensions(concat_output) != (768, 288):
             raise AssertionError("Operation concat produced unexpected dimensions")
 
         concat_y_output = temp / "concat_y.bmp"
@@ -103,7 +104,7 @@ def main() -> None:
         ])
         if concat_y_result.returncode != 0:
             raise AssertionError(f"Vertical concat failed: {concat_y_result.stderr.strip()}")
-        if bmp_dimensions(concat_y_output) != (268, 600):
+        if bmp_dimensions(concat_y_output) != (384, 576):
             raise AssertionError("Vertical concat produced unexpected dimensions")
 
         info_result = run_command(["--info", "-i", str(input_image)])
